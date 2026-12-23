@@ -26,6 +26,12 @@ jobs:
           rm -f ember_pomodoro/android/local.properties
           chmod +x ember_pomodoro/android/gradlew
 
+      - name: Configure Gradle memory for CI
+        working-directory: ember_pomodoro/android
+        run: |
+          sed -i 's/^org\.gradle\.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8/' gradle.properties
+          grep '^org.gradle.jvmargs=' gradle.properties
+
       - name: Set up Java 17
         uses: actions/setup-java@v5
         with:
