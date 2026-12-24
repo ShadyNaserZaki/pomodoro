@@ -1,5 +1,5 @@
 # رَوّق · RAWWAQ (formerly EMBER)
-An offline, candle-lit focus studio. Drag the match onto the wick to ignite the timer, or use the accessible button. A focus period melts a fresh candle only while the timer runs. A finished focus opens an automatically running short or long break with a fresh candle. After a break you choose when to ignite again.
+An offline, interactive focus studio. Each world has a unique focus subject: light a candle, water a tree at its roots, feed a fish, or lift the sun onto the horizon. Drag the world-specific tool to its target or use the accessible start button. During focus, the candle melts, tree and fish grow, and the sun sets while the moon rises. Pausing freezes the real timer-driven progression. Extra care taps show a brief visual response without adding fake progress. The living objects remain at full growth during a break, then reset for a new focus. A finished focus opens an automatically running short or long break with a fresh candle. After a break you choose when to ignite again.
 
 ## Run
 Flutter stable 3.50.4 + Dart 3.14.4 (tested), JDK 17+, Android Studio/SDK (for Android), Xcode/CocoaPods (for iOS).
