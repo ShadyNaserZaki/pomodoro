@@ -1,4 +1,4 @@
-name: Build APK
+name: RAWWAQ Android APK
 
 on:
   push:
@@ -13,55 +13,46 @@ permissions:
 
 jobs:
   apk:
-    name: Build release APK
+    name: Build RAWWAQ release APK
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Extract Flutter project
+      - uses: actions/checkout@v6
+      - name: Extract RAWWAQ source
         run: |
-          unzip -q ember_pomodoro_flutter-8fd9d092.zip
+          unzip -q rawwaq_flutter.zip
           test -f ember_pomodoro/pubspec.yaml
-          rm -f ember_pomodoro/android/local.properties
           chmod +x ember_pomodoro/android/gradlew
-
-      - name: Configure Gradle memory for CI
-        working-directory: ember_pomodoro/android
-        run: |
-          sed -i 's/^org\.gradle\.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8/' gradle.properties
-          grep '^org.gradle.jvmargs=' gradle.properties
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.35.2'
+          flutter-version: '3.50.4'
           channel: stable
           cache: true
-
-      - name: Install dependencies
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Dependencies
         working-directory: ember_pomodoro
-        run: flutter pub get
-
+        run: flutter pub get --enforce-lockfile
       - name: Analyze
         working-directory: ember_pomodoro
         run: flutter analyze
-
+      - name: Tests
+        working-directory: ember_pomodoro
+        run: flutter test
       - name: Build APK
         working-directory: ember_pomodoro
-        run: flutter build apk --release --no-pub
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+        run: flutter build apk --release --no-pub --build-number="$((100 + GITHUB_RUN_NUMBER))"
+      - name: Prepare APK
+        run: |
+          mkdir -p release
+          cp ember_pomodoro/build/app/outputs/flutter-apk/app-release.apk release/RAWWAQ.apk
+          (cd release && sha256sum RAWWAQ.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
         with:
-          name: ember-pomodoro-apk
-          path: ember_pomodoro/build/app/outputs/flutter-apk/app-release.apk
+          name: RAWWAQ-Android
+          path: release/
           if-no-files-found: error
 
   release:
@@ -72,14 +63,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Download APK
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: ember-pomodoro-apk
+          name: RAWWAQ-Android
           path: release
-
-      - name: Attach APK to release
-        uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v2
         with:
-          files: release/app-release.apk
+          files: release/RAWWAQ.apk
           fail_on_unmatched_files: true
